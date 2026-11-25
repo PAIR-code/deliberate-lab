@@ -170,22 +170,32 @@ export function createStructuredOutputConfig(
   };
 }
 
-export function schemaToObject(schema: StructuredOutputSchema): object {
+export function schemaToObject(
+  schema: StructuredOutputSchema,
+  options: {strict?: boolean} = {},
+): object {
   let properties: Record<string, object> | undefined = undefined;
   let required = undefined;
   if (schema.properties) {
     properties = {};
     for (const property of schema.properties) {
-      properties[property.name] = schemaToObject(property.schema);
+      properties[property.name] = schemaToObject(property.schema, options);
     }
     required = schema.properties.map((property) => property.name);
   }
   const arrayItems = schema.arrayItems
-    ? schemaToObject(schema.arrayItems)
+    ? schemaToObject(schema.arrayItems, options)
     : undefined;
   return {
     description: schema.description ?? undefined,
-    type: schema.type.toLowerCase(),
+    type:
+      options.strict && schema.type === StructuredOutputDataType.ENUM
+        ? 'string'
+        : schema.type.toLowerCase(),
+    ...(options.strict &&
+      schema.type === StructuredOutputDataType.OBJECT && {
+        additionalProperties: false,
+      }),
     properties: properties ?? undefined,
     items: arrayItems ?? undefined,
     enum: schema.enumItems ?? undefined,
