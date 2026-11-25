@@ -1,6 +1,7 @@
 import {
   ApiKeyType,
   AgentModelSettings,
+  createAgentModelSettings,
   createChatStage,
   AgentMediatorTemplate,
   MediatorPromptConfig,
@@ -1159,10 +1160,9 @@ function createOpenAIMediatorTemplate(
   stageIds: string[],
 ): AgentMediatorTemplate {
   const promptMap: {[key: string]: MediatorPromptConfig} = {};
-  const modelSettings: AgentModelSettings = {
+  const modelSettings = createAgentModelSettings({
     apiType: ApiKeyType.OPENAI_API_KEY,
-    modelName: 'gpt-5-mini',
-  };
+  });
 
   for (const id of stageIds) {
     promptMap[id] = createDefaultMediatorPromptConfig(id, modelSettings);
