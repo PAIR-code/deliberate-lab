@@ -936,7 +936,9 @@ export async function generateAIResponse(
       shouldUseNativeStructuredOutput(structuredOutputConfig) &&
       structuredOutputConfig?.schema
     ) {
-      const jsonSchemaObj = schemaToObject(structuredOutputConfig.schema);
+      const jsonSchemaObj = schemaToObject(structuredOutputConfig.schema, {
+        strict: modelSettings.apiType === ApiKeyType.OPENAI_API_KEY,
+      });
       generateOptions.output = Output.object({
         schema: jsonSchema(jsonSchemaObj),
       });

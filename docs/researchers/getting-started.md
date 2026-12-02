@@ -75,6 +75,18 @@ run LLM agents during experiments. We store it in a Firebase document
 that only you (and the backend function making the LLM calls
 for your experiment) can access.
 
+### OpenAI model migration
+
+New OpenAI agent configurations and the charity debate template use
+`gpt-6.1-terra`. OpenAI [retires `gpt-5-mini` and
+`gpt-5-mini-2025-08-07` on December 11, 2026](https://developers.openai.com/api/docs/deprecations).
+
+Saved personas and participant model overrides keep their configured model IDs.
+Before running an existing experiment, update any retiring GPT-5 mini IDs in
+the relevant **Model ID** fields to `gpt-6.1-terra`. Review existing experiments
+created from the charity debate template as well. If you use a custom OpenAI
+compatible server, select a model ID supported by that server.
+
 ## Next steps
 Once you have access to the platform, you can start creating and running
 your experiments!
