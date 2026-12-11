@@ -58,7 +58,7 @@ export const VERTEX_AI_MODELS: ModelOption[] = [
  */
 export const OPENAI_MODELS: ModelOption[] = [
   {
-    id: 'gpt-6.1-terra',
+    id: OPENAI_DEFAULT_MODEL,
     displayName: 'GPT-6.1 Terra',
     apiType: ApiKeyType.OPENAI_API_KEY,
   },
