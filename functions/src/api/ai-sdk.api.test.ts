@@ -32,6 +32,7 @@ const {
   getProviderOptions,
   mapReasoningLevelToEffort,
   shouldUseNativeStructuredOutput,
+  buildStructuredOutputJsonSchema,
   mapFinishReason,
   getBlockReason,
   mapResultToModelResponse,
@@ -440,6 +441,58 @@ describe('shouldUseNativeStructuredOutput', () => {
       schema: {type: StructuredOutputDataType.OBJECT},
     };
     expect(shouldUseNativeStructuredOutput(config)).toBe(true);
+  });
+});
+
+describe('buildStructuredOutputJsonSchema', () => {
+  const schema = {
+    type: StructuredOutputDataType.OBJECT,
+    properties: [
+      {
+        name: 'choice',
+        schema: {
+          type: StructuredOutputDataType.ENUM,
+          enumItems: ['yes', 'no'],
+        },
+      },
+    ],
+  };
+
+  it('uses strict JSON Schema for OpenAI', () => {
+    const result = JSON.parse(
+      JSON.stringify(
+        buildStructuredOutputJsonSchema(schema, ApiKeyType.OPENAI_API_KEY),
+      ),
+    );
+    expect(result).toEqual({
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        choice: {
+          type: 'string',
+          enum: ['yes', 'no'],
+        },
+      },
+      required: ['choice'],
+    });
+  });
+
+  it('keeps non-strict JSON Schema for non-OpenAI providers', () => {
+    const result = JSON.parse(
+      JSON.stringify(
+        buildStructuredOutputJsonSchema(schema, ApiKeyType.GEMINI_API_KEY),
+      ),
+    );
+    expect(result).toEqual({
+      type: 'object',
+      properties: {
+        choice: {
+          type: 'enum',
+          enum: ['yes', 'no'],
+        },
+      },
+      required: ['choice'],
+    });
   });
 });
 

@@ -170,26 +170,45 @@ export function createStructuredOutputConfig(
   };
 }
 
-export function schemaToObject(schema: StructuredOutputSchema): object {
+export interface SchemaToObjectOptions {
+  /**
+   * Generate OpenAI strict-mode JSON Schema:
+   * - OBJECT schemas include `additionalProperties: false` (and `properties`/`required`)
+   * - ENUM schemas use `type: 'string'` instead of `type: 'enum'`
+   */
+  strict?: boolean;
+}
+
+export function schemaToObject(
+  schema: StructuredOutputSchema,
+  options?: SchemaToObjectOptions,
+): object {
+  const strict = options?.strict ?? false;
   let properties: Record<string, object> | undefined = undefined;
   let required = undefined;
   if (schema.properties) {
     properties = {};
     for (const property of schema.properties) {
-      properties[property.name] = schemaToObject(property.schema);
+      properties[property.name] = schemaToObject(property.schema, options);
     }
     required = schema.properties.map((property) => property.name);
   }
   const arrayItems = schema.arrayItems
-    ? schemaToObject(schema.arrayItems)
+    ? schemaToObject(schema.arrayItems, options)
     : undefined;
+  const isObject = schema.type === StructuredOutputDataType.OBJECT;
+  const isEnum = schema.type === StructuredOutputDataType.ENUM;
+  const type = strict && isEnum ? 'string' : schema.type.toLowerCase();
+
   return {
     description: schema.description ?? undefined,
-    type: schema.type.toLowerCase(),
-    properties: properties ?? undefined,
+    type,
+    properties:
+      strict && isObject ? (properties ?? {}) : (properties ?? undefined),
     items: arrayItems ?? undefined,
     enum: schema.enumItems ?? undefined,
-    required: required,
+    required: strict && isObject ? (required ?? []) : required,
+    ...(strict && isObject ? {additionalProperties: false} : {}),
   };
 }
 
