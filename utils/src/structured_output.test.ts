@@ -1,4 +1,8 @@
-import {StructuredOutputDataType, printSchema} from './structured_output';
+import {
+  StructuredOutputDataType,
+  printSchema,
+  schemaToObject,
+} from './structured_output';
 
 describe('Structured outputs', () => {
   it('print schemas in expected format', () => {
@@ -60,5 +64,93 @@ describe('Structured outputs', () => {
       required: ['stringProperty', 'intArrayProperty', 'enumProperty'],
     };
     expect(parsedResult).toEqual(expectedResult);
+  });
+
+  it('generates strict-mode JSON Schema when strict is true', () => {
+    const structuredOutputSchema = {
+      type: StructuredOutputDataType.OBJECT,
+      properties: [
+        {
+          name: 'sentiment',
+          schema: {
+            type: StructuredOutputDataType.ENUM,
+            description: 'Overall sentiment',
+            enumItems: ['positive', 'neutral', 'negative'],
+          },
+        },
+        {
+          name: 'nested',
+          schema: {
+            type: StructuredOutputDataType.OBJECT,
+            properties: [
+              {
+                name: 'summary',
+                schema: {
+                  type: StructuredOutputDataType.STRING,
+                },
+              },
+            ],
+          },
+        },
+        {
+          name: 'items',
+          schema: {
+            type: StructuredOutputDataType.ARRAY,
+            arrayItems: {
+              type: StructuredOutputDataType.OBJECT,
+              properties: [
+                {
+                  name: 'label',
+                  schema: {
+                    type: StructuredOutputDataType.ENUM,
+                    enumItems: ['A', 'B'],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      ],
+    };
+
+    const strictResult = JSON.parse(
+      JSON.stringify(schemaToObject(structuredOutputSchema, {strict: true})),
+    );
+    expect(strictResult).toEqual({
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        sentiment: {
+          description: 'Overall sentiment',
+          type: 'string',
+          enum: ['positive', 'neutral', 'negative'],
+        },
+        nested: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            summary: {
+              type: 'string',
+            },
+          },
+          required: ['summary'],
+        },
+        items: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            properties: {
+              label: {
+                type: 'string',
+                enum: ['A', 'B'],
+              },
+            },
+            required: ['label'],
+          },
+        },
+      },
+      required: ['sentiment', 'nested', 'items'],
+    });
   });
 });

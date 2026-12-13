@@ -29,6 +29,7 @@ import {
   ModelResponse,
   ModelResponseStatus,
   StructuredOutputConfig,
+  StructuredOutputSchema,
   StructuredOutputType,
   APIKeyConfig,
   AgentModelSettings,
@@ -510,6 +511,20 @@ function shouldUseNativeStructuredOutput(
   return config.type === StructuredOutputType.JSON_SCHEMA;
 }
 
+/**
+ * Converts a StructuredOutputSchema to JSON Schema for native structured output.
+ * OpenAI strict mode requires closed objects (`additionalProperties: false`)
+ * and `type: 'string'` for enum schemas.
+ */
+function buildStructuredOutputJsonSchema(
+  schema: StructuredOutputSchema,
+  apiType: ApiKeyType,
+): object {
+  return schemaToObject(schema, {
+    strict: apiType === ApiKeyType.OPENAI_API_KEY,
+  });
+}
+
 // ============================================================================
 // RESULT MAPPING
 // ============================================================================
@@ -936,7 +951,10 @@ export async function generateAIResponse(
       shouldUseNativeStructuredOutput(structuredOutputConfig) &&
       structuredOutputConfig?.schema
     ) {
-      const jsonSchemaObj = schemaToObject(structuredOutputConfig.schema);
+      const jsonSchemaObj = buildStructuredOutputJsonSchema(
+        structuredOutputConfig.schema,
+        modelSettings.apiType,
+      );
       generateOptions.output = Output.object({
         schema: jsonSchema(jsonSchemaObj),
       });
@@ -970,6 +988,7 @@ export const _testing = {
   getProviderOptions,
   mapReasoningLevelToEffort,
   shouldUseNativeStructuredOutput,
+  buildStructuredOutputJsonSchema,
   mapFinishReason,
   getBlockReason,
   mapResultToModelResponse,

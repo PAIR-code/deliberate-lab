@@ -53,6 +53,11 @@ to the agent. The prompt context may be useful for e.g. giving different
 personalities or instructions to different agents. These settings will apply for
 that agent across all experiment stages.
 
+> Note: Saved experiments and agent personas keep their explicit model IDs. If
+> a provider retires a model you previously configured (for example, OpenAI's
+> `gpt-5-mini` / `gpt-5-mini-2025-08-07`), update the model ID in your existing
+> experiment's agent settings (e.g., to `gpt-6.1-terra`).
+
 ### Generating and Enhancing Personas
 
 To help create diverse and high-fidelity personas, the configuration window includes three AI-assisted tools:

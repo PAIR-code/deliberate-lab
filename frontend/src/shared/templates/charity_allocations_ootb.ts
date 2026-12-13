@@ -49,6 +49,7 @@ import {
   SeedStrategy,
   VariableScope,
   createShuffleConfig,
+  getDefaultModelForApiType,
 } from '@deliberation-lab/utils';
 
 const EMOJIS = ['1️⃣', '2️⃣', '3️⃣'];
@@ -1161,7 +1162,7 @@ function createOpenAIMediatorTemplate(
   const promptMap: {[key: string]: MediatorPromptConfig} = {};
   const modelSettings: AgentModelSettings = {
     apiType: ApiKeyType.OPENAI_API_KEY,
-    modelName: 'gpt-5-mini',
+    modelName: getDefaultModelForApiType(ApiKeyType.OPENAI_API_KEY),
   };
 
   for (const id of stageIds) {
